@@ -1,0 +1,19 @@
+# env
+.env
+backend/.env
+
+# go
+backend/stockflow
+backend/stockflow.exe
+backend/*.test
+
+# node
+node_modules/
+frontend/dist
+*.local
+
+# editor / os
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
