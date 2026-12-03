@@ -19,6 +19,7 @@ func NewRoute(cfg config.ServerConfig, dlv delivery.IDelivery) *Route {
 	gin.SetMode(cfg.Mode)
 
 	engine := gin.New()
+	engine.Use(gin.Logger(), gin.Recovery(), CORSMiddleware(cfg.Origins))
 
 	return &Route{
 		cfg:      cfg,

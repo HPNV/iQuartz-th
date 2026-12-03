@@ -27,9 +27,10 @@ type DatabaseConfig struct {
 }
 
 type ServerConfig struct {
-	Port   string `envconfig:"SERVER_PORT" default:"3000"`
-	Mode   string `envconfig:"GIN_MODE" default:"debug"`
-	APIKey string `envconfig:"API_KEY" required:"true"`
+	Port    string   `envconfig:"SERVER_PORT" default:"3000"`
+	Mode    string   `envconfig:"GIN_MODE" default:"debug"`
+	APIKey  string   `envconfig:"API_KEY" required:"true"`
+	Origins []string `envconfig:"CORS_ORIGIN"`
 }
 
 func Init() {
