@@ -17,18 +17,19 @@ type Cold struct {
 }
 
 type DatabaseConfig struct {
-	Host      string `env:"DB_HOST"`
-	Port      int    `env:"DB_PORT"`
-	User      string `env:"DB_USER"`
-	Password  string `env:"DB_PASSWORD"`
-	Name      string `env:"DB_NAME"`
-	SSLMode   string `envconfig:"DB_SSLMODE"`
-	Migration bool   `env:"RUN_MIGRATIONS"`
+	Host      string `envconfig:"DB_HOST" default:"localhost"`
+	Port      int    `envconfig:"DB_PORT" default:"5432"`
+	User      string `envconfig:"DB_USER" required:"true"`
+	Password  string `envconfig:"DB_PASSWORD" required:"true"`
+	Name      string `envconfig:"DB_NAME" required:"true"`
+	SSLMode   string `envconfig:"DB_SSLMODE" default:"disable"`
+	Migration bool   `envconfig:"RUN_MIGRATIONS" default:"true"`
 }
 
 type ServerConfig struct {
-	Port string `env:"SERVER_PORT"`
-	Mode string `env:"GIN_MODE"`
+	Port   string `envconfig:"SERVER_PORT" default:"3000"`
+	Mode   string `envconfig:"GIN_MODE" default:"debug"`
+	APIKey string `envconfig:"API_KEY" required:"true"`
 }
 
 func Init() {

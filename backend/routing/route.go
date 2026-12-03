@@ -29,6 +29,13 @@ func NewRoute(cfg config.ServerConfig, dlv delivery.IDelivery) *Route {
 
 func (r *Route) SetupRoutes() {
 	r.healthRoutes()
+	r.apiRoutes()
+}
+
+func (r *Route) apiRoutes() {
+	api := r.engine.Group("/api", APIKeyAuth(r.cfg.APIKey))
+
+	r.dummyRoutes(api)
 }
 
 func (r *Route) Run() {
@@ -44,5 +51,11 @@ func (r *Route) Engine() *gin.Engine {
 func (r *Route) healthRoutes() {
 	r.engine.GET("/health", func(c *gin.Context) {
 		c.JSON(http.StatusOK, gin.H{"status": "ok"})
+	})
+}
+
+func (r *Route) dummyRoutes(g *gin.RouterGroup) {
+	g.GET("/dummy", func(c *gin.Context) {
+		c.JSON(http.StatusOK, gin.H{"message": "This is a dummy route"})
 	})
 }

@@ -1,0 +1,53 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: stockflow-db
+    environment:
+      POSTGRES_USER: stockflow
+      POSTGRES_PASSWORD: stockflow
+      POSTGRES_DB: stockflow
+    ports:
+      - '5433:5432'
+    volumes:
+      - stockflow-pgdata:/var/lib/postgresql/data
+      - ./backend/migration:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U stockflow -d stockflow']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+    container_name: stockflow-backend
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: stockflow
+      DB_PASSWORD: stockflow
+      DB_NAME: stockflow
+      DB_SSLMODE: disable
+      RUN_MIGRATIONS: 'true'
+      SERVER_PORT: '3000'
+      GIN_MODE: release
+      API_KEY: ${API_KEY:-dev-api}
+    ports:
+      - '3000:3000'
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_KEY: ${API_KEY:-dev-api}
+    container_name: stockflow-frontend
+    ports:
+      - '5173:80'
+    depends_on:
+      - backend
+
+volumes:
+  stockflow-pgdata:
