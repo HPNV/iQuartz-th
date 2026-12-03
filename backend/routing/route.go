@@ -35,7 +35,7 @@ func (r *Route) SetupRoutes() {
 func (r *Route) apiRoutes() {
 	api := r.engine.Group("/api", APIKeyAuth(r.cfg.APIKey))
 
-	r.dummyRoutes(api)
+	r.productRoutes(api)
 }
 
 func (r *Route) Run() {
@@ -54,8 +54,15 @@ func (r *Route) healthRoutes() {
 	})
 }
 
-func (r *Route) dummyRoutes(g *gin.RouterGroup) {
-	g.GET("/dummy", func(c *gin.Context) {
-		c.JSON(http.StatusOK, gin.H{"message": "This is a dummy route"})
-	})
+func (r *Route) productRoutes(g *gin.RouterGroup) {
+	handler := r.delivery.Product()
+	products := g.Group("/products")
+
+	products.GET("", handler.List)
+	products.POST("", handler.Create)
+	products.GET("/:id", handler.Get)
+	products.PUT("/:id", handler.Update)
+	products.DELETE("/:id", handler.Delete)
+	products.POST("/:id/stock", handler.AdjustStock)
+	products.GET("/:id/movements", handler.ListMovements)
 }
