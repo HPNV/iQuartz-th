@@ -51,7 +51,7 @@ func (h *productHandler) List(c *gin.Context) {
 }
 
 func (h *productHandler) Get(c *gin.Context) {
-	id, ok := productIDParam(c)
+	id, ok := pathID(c)
 	if !ok {
 		return
 	}
@@ -82,7 +82,7 @@ func (h *productHandler) Create(c *gin.Context) {
 }
 
 func (h *productHandler) Update(c *gin.Context) {
-	id, ok := productIDParam(c)
+	id, ok := pathID(c)
 	if !ok {
 		return
 	}
@@ -103,7 +103,7 @@ func (h *productHandler) Update(c *gin.Context) {
 }
 
 func (h *productHandler) Delete(c *gin.Context) {
-	id, ok := productIDParam(c)
+	id, ok := pathID(c)
 	if !ok {
 		return
 	}
@@ -117,7 +117,7 @@ func (h *productHandler) Delete(c *gin.Context) {
 }
 
 func (h *productHandler) AdjustStock(c *gin.Context) {
-	id, ok := productIDParam(c)
+	id, ok := pathID(c)
 	if !ok {
 		return
 	}
@@ -138,7 +138,7 @@ func (h *productHandler) AdjustStock(c *gin.Context) {
 }
 
 func (h *productHandler) ListMovements(c *gin.Context) {
-	id, ok := productIDParam(c)
+	id, ok := pathID(c)
 	if !ok {
 		return
 	}
@@ -153,16 +153,6 @@ func (h *productHandler) ListMovements(c *gin.Context) {
 	}
 
 	respondData(c, http.StatusOK, movements)
-}
-
-func productIDParam(c *gin.Context) (int, bool) {
-	id, err := strconv.Atoi(c.Param("id"))
-	if err != nil || id <= 0 {
-		abortWithError(c, constant.BadRequest(constant.CodeValidation, "id must be a positive integer"))
-		return 0, false
-	}
-
-	return id, true
 }
 
 func optionalIntQuery(c *gin.Context, name string) (int, error) {

@@ -3,6 +3,7 @@ package constant
 import (
 	"fmt"
 	"net/http"
+	"strings"
 )
 
 type Error struct {
@@ -66,6 +67,8 @@ func Internal(message string) *Error {
 var (
 	ErrProductNotFound   = fmt.Errorf("product not found")
 	ErrProductHasHistory = fmt.Errorf("product has movement or order history")
+	ErrOrderNotFound     = fmt.Errorf("order not found")
+	ErrOrderCancelled    = fmt.Errorf("order already cancelled")
 )
 
 type ErrDuplicateSKU struct {
@@ -74,10 +77,20 @@ type ErrDuplicateSKU struct {
 
 func (e ErrDuplicateSKU) Error() string { return "sku already exists: " + e.SKU }
 
+type ErrUnknownSKU struct {
+	SKUs []string
+}
+
+func (e ErrUnknownSKU) Error() string { return "unknown sku: " + strings.Join(e.SKUs, ", ") }
+
 type ErrInsufficientStock struct {
+	SKU       string
 	Available int
 }
 
 func (e ErrInsufficientStock) Error() string {
-	return fmt.Sprintf("insufficient stock, available: %d", e.Available)
+	if e.SKU == "" {
+		return fmt.Sprintf("insufficient stock, available: %d", e.Available)
+	}
+	return fmt.Sprintf("insufficient stock for sku %s, available: %d", e.SKU, e.Available)
 }

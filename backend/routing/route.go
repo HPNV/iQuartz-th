@@ -36,6 +36,7 @@ func (r *Route) apiRoutes() {
 	api := r.engine.Group("/api", APIKeyAuth(r.cfg.APIKey))
 
 	r.productRoutes(api)
+	r.orderRoutes(api)
 }
 
 func (r *Route) Run() {
@@ -65,4 +66,13 @@ func (r *Route) productRoutes(g *gin.RouterGroup) {
 	products.DELETE("/:id", handler.Delete)
 	products.POST("/:id/stock", handler.AdjustStock)
 	products.GET("/:id/movements", handler.ListMovements)
+}
+
+func (r *Route) orderRoutes(g *gin.RouterGroup) {
+	handler := r.delivery.Order()
+	orders := g.Group("/orders")
+
+	orders.POST("", handler.Create)
+	orders.GET("/:id", handler.Get)
+	orders.POST("/:id/cancel", handler.Cancel)
 }

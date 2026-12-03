@@ -5,12 +5,23 @@ import (
 	"errors"
 	"io"
 	"net/http"
+	"strconv"
 	"strings"
 
 	"github.com/gin-gonic/gin"
 
 	"stockflow/backend/constant"
 )
+
+func pathID(c *gin.Context) (int, bool) {
+	id, err := strconv.Atoi(c.Param("id"))
+	if err != nil || id <= 0 {
+		abortWithError(c, constant.BadRequest(constant.CodeValidation, "id must be a positive integer"))
+		return 0, false
+	}
+
+	return id, true
+}
 
 func respondData(c *gin.Context, status int, data any) {
 	c.JSON(status, gin.H{"data": data})

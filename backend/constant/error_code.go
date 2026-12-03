@@ -16,6 +16,10 @@ const (
 	CodeProductHasHistory = "PRODUCT_HAS_HISTORY"
 
 	CodeInsufficientStock = "INSUFFICIENT_STOCK"
+
+	CodeOrderNotFound = "ORDER_NOT_FOUND"
+
+	CodeOrderAlreadyCancelled = "ORDER_ALREADY_CANCELLED"
 )
 
 const (
