@@ -1,6 +1,7 @@
 import { ApiError } from '../api/client'
 
 export type ApiFailure = {
+  code: string | null
   message: string
   details: string[]
   sku: string | null
@@ -10,6 +11,7 @@ export type ApiFailure = {
 export function describeApiError(error: unknown): ApiFailure {
   if (!(error instanceof ApiError)) {
     return {
+      code: null,
       message: 'Something went wrong. Please try again.',
       details: [],
       sku: null,
@@ -30,6 +32,7 @@ export function describeApiError(error: unknown): ApiFailure {
   }
 
   return {
+    code: error.code,
     message: error.message,
     details,
     sku,

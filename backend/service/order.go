@@ -13,6 +13,7 @@ import (
 
 type IOrderService interface {
 	Create(ctx context.Context, input model.CreateOrderInput) (*model.SalesOrder, error)
+	List(ctx context.Context, page, limit int) (*model.OrderListResult, error)
 	Get(ctx context.Context, id int) (*model.SalesOrder, error)
 	Cancel(ctx context.Context, id int) (*model.SalesOrder, error)
 }
@@ -76,6 +77,17 @@ func (s *orderService) Create(ctx context.Context, input model.CreateOrderInput)
 	}
 
 	return order, nil
+}
+
+func (s *orderService) List(ctx context.Context, page, limit int) (*model.OrderListResult, error) {
+	page, limit = normalizePagination(page, limit)
+
+	orders, total, err := s.repo.List(ctx, model.OrderListQuery{Page: page, Limit: limit})
+	if err != nil {
+		return nil, mapOrderError(err)
+	}
+
+	return &model.OrderListResult{Data: orders, Page: page, Limit: limit, Total: total}, nil
 }
 
 func (s *orderService) Get(ctx context.Context, id int) (*model.SalesOrder, error) {

@@ -15,6 +15,7 @@ import (
 
 type IOrderRepository interface {
 	Create(ctx context.Context, input model.CreateOrderInput) (*model.SalesOrder, error)
+	List(ctx context.Context, query model.OrderListQuery) ([]model.SalesOrder, int64, error)
 	FindByID(ctx context.Context, id int) (*model.SalesOrder, error)
 	Cancel(ctx context.Context, id int) (*model.SalesOrder, error)
 }
@@ -146,6 +147,32 @@ func (r *orderRepository) FindByID(ctx context.Context, id int) (*model.SalesOrd
 	return loadOrder(ctx, r.db, id)
 }
 
+func (r *orderRepository) List(ctx context.Context, query model.OrderListQuery) ([]model.SalesOrder, int64, error) {
+	var total int64
+	if err := r.db.GetContext(ctx, &total, "SELECT count(*) FROM sales_orders"); err != nil {
+		return nil, 0, fmt.Errorf("count sales orders: %w", err)
+	}
+
+	orders := make([]model.SalesOrder, 0)
+	if err := r.db.SelectContext(ctx, &orders,
+		orderSelect+" ORDER BY created_at DESC, id DESC LIMIT $1 OFFSET $2",
+		query.Limit, (query.Page-1)*query.Limit,
+	); err != nil {
+		return nil, 0, fmt.Errorf("list sales orders: %w", err)
+	}
+
+	if len(orders) == 0 {
+		return orders, total, nil
+	}
+
+	orders, err := attachOrderItems(ctx, r.db, orders)
+	if err != nil {
+		return nil, 0, err
+	}
+
+	return orders, total, nil
+}
+
 func (r *orderRepository) Cancel(ctx context.Context, id int) (*model.SalesOrder, error) {
 	tx, err := r.db.BeginTxx(ctx, nil)
 	if err != nil {
@@ -239,4 +266,36 @@ func loadOrder(ctx context.Context, ext sqlx.ExtContext, id int) (*model.SalesOr
 	order.Items = items
 
 	return &order, nil
+}
+
+func attachOrderItems(ctx context.Context, ext sqlx.ExtContext, orders []model.SalesOrder) ([]model.SalesOrder, error) {
+	ids := make([]int, 0, len(orders))
+	for _, order := range orders {
+		ids = append(ids, order.ID)
+	}
+
+	items := make([]model.OrderItem, 0)
+	if err := sqlx.SelectContext(ctx, ext, &items, `
+		SELECT id, order_id, sku, qty, unit_price
+		FROM sales_order_items
+		WHERE order_id = ANY($1)
+		ORDER BY id`, pq.Array(ids),
+	); err != nil {
+		return nil, fmt.Errorf("list sales order items: %w", err)
+	}
+
+	itemsByOrder := make(map[int][]model.OrderItem, len(orders))
+	for _, item := range items {
+		itemsByOrder[item.OrderID] = append(itemsByOrder[item.OrderID], item)
+	}
+
+	for index := range orders {
+		orderItems := itemsByOrder[orders[index].ID]
+		if orderItems == nil {
+			orderItems = []model.OrderItem{}
+		}
+		orders[index].Items = orderItems
+	}
+
+	return orders, nil
 }

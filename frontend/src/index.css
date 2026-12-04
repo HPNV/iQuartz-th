@@ -534,3 +534,64 @@ button.danger:disabled {
   gap: 10px;
   margin-top: 16px;
 }
+
+.toolbar-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.toolbar-row .toolbar {
+  flex: 1 1 420px;
+  margin-bottom: 0;
+}
+
+.row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.row-actions button.ghost {
+  padding: 5px 9px;
+  font-size: 12px;
+}
+
+.jump-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.jump-form .field {
+  margin-bottom: 0;
+  flex: 0 1 200px;
+}
+
+.jump-form button {
+  height: 35px;
+}
+
+.checkbox-field label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 13px;
+  color: var(--text);
+  font-weight: 500;
+}
+
+.checkbox-field input {
+  width: auto;
+}

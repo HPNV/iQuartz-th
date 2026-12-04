@@ -2,18 +2,17 @@ import { useState } from 'react'
 
 import { OrderCreatePage } from './pages/OrderCreatePage'
 import { OrderDetailPage } from './pages/OrderDetailPage'
+import { OrdersPage } from './pages/OrdersPage'
 import { ProductsPage } from './pages/ProductsPage'
 
 type View =
   | { name: 'products' }
+  | { name: 'orders' }
   | { name: 'new-order' }
   | { name: 'order'; orderId: number }
 
 export default function App() {
   const [view, setView] = useState<View>({ name: 'products' })
-
-  const onProducts = view.name === 'products'
-  const onOrder = !onProducts
 
   return (
     <div className="app">
@@ -22,14 +21,21 @@ export default function App() {
         <nav className="nav" aria-label="Main">
           <button
             type="button"
-            aria-current={onProducts ? 'page' : undefined}
+            aria-current={view.name === 'products' ? 'page' : undefined}
             onClick={() => setView({ name: 'products' })}
           >
             Products
           </button>
           <button
             type="button"
-            aria-current={onOrder ? 'page' : undefined}
+            aria-current={view.name === 'orders' || view.name === 'order' ? 'page' : undefined}
+            onClick={() => setView({ name: 'orders' })}
+          >
+            Orders
+          </button>
+          <button
+            type="button"
+            aria-current={view.name === 'new-order' ? 'page' : undefined}
             onClick={() => setView({ name: 'new-order' })}
           >
             New order
@@ -39,6 +45,12 @@ export default function App() {
 
       <main>
         {view.name === 'products' ? <ProductsPage /> : null}
+        {view.name === 'orders' ? (
+          <OrdersPage
+            onOpenOrder={(orderId) => setView({ name: 'order', orderId })}
+            onNewOrder={() => setView({ name: 'new-order' })}
+          />
+        ) : null}
         {view.name === 'new-order' ? (
           <OrderCreatePage onCreated={(orderId) => setView({ name: 'order', orderId })} />
         ) : null}

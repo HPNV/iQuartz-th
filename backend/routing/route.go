@@ -1,12 +1,27 @@
 package routing
 
 import (
+	"context"
+	"errors"
 	"log"
 	"net/http"
+	"os"
+	"os/signal"
+	"syscall"
+	"time"
+
 	"stockflow/backend/config"
 	"stockflow/backend/delivery"
 
 	"github.com/gin-gonic/gin"
+)
+
+const (
+	readHeaderTimeout = 5 * time.Second
+	readTimeout       = 15 * time.Second
+	writeTimeout      = 30 * time.Second
+	idleTimeout       = 60 * time.Second
+	shutdownTimeout   = 10 * time.Second
 )
 
 type Route struct {
@@ -19,7 +34,15 @@ func NewRoute(cfg config.ServerConfig, dlv delivery.IDelivery) *Route {
 	gin.SetMode(cfg.Mode)
 
 	engine := gin.New()
-	engine.Use(gin.Logger(), gin.Recovery(), CORSMiddleware(cfg.Origins))
+	if err := engine.SetTrustedProxies(cfg.TrustedProxies); err != nil {
+		log.Fatal("invalid TRUSTED_PROXIES configuration: ", err)
+	}
+	engine.Use(
+		gin.Logger(),
+		gin.Recovery(),
+		RequestTimeout(cfg.RequestTimeout),
+		CORSMiddleware(cfg.Origins),
+	)
 
 	return &Route{
 		cfg:      cfg,
@@ -41,9 +64,34 @@ func (r *Route) apiRoutes() {
 }
 
 func (r *Route) Run() {
-	if err := r.engine.Run(":" + r.cfg.Port); err != nil {
+	server := &http.Server{
+		Addr:              ":" + r.cfg.Port,
+		Handler:           r.engine,
+		ReadHeaderTimeout: readHeaderTimeout,
+		ReadTimeout:       readTimeout,
+		WriteTimeout:      writeTimeout,
+		IdleTimeout:       idleTimeout,
+	}
+
+	stopSignal, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+
+	go func() {
+		<-stopSignal.Done()
+
+		ctx, cancel := context.WithTimeout(context.Background(), shutdownTimeout)
+		defer cancel()
+
+		if err := server.Shutdown(ctx); err != nil {
+			log.Println("graceful shutdown failed: ", err)
+		}
+	}()
+
+	if err := server.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 		log.Fatal("failed to start server: ", err)
 	}
+
+	log.Println("server stopped")
 }
 
 func (r *Route) Engine() *gin.Engine {
@@ -73,6 +121,7 @@ func (r *Route) orderRoutes(g *gin.RouterGroup) {
 	handler := r.delivery.Order()
 	orders := g.Group("/orders")
 
+	orders.GET("", handler.List)
 	orders.POST("", handler.Create)
 	orders.GET("/:id", handler.Get)
 	orders.POST("/:id/cancel", handler.Cancel)

@@ -29,3 +29,15 @@ type CreateOrderInput struct {
 	Customer string                 `json:"customer"`
 	Items    []CreateOrderItemInput `json:"items"`
 }
+
+type OrderListQuery struct {
+	Page  int
+	Limit int
+}
+
+type OrderListResult struct {
+	Data  []SalesOrder `json:"data"`
+	Page  int          `json:"page"`
+	Limit int          `json:"limit"`
+	Total int64        `json:"total"`
+}

@@ -75,3 +75,29 @@ export type CreateOrderInput = {
   customer: string
   items: Array<{ sku: string; qty: number }>
 }
+
+export type OrderListResponse = {
+  data: Order[]
+  page: number
+  limit: number
+  total: number
+}
+
+export type ProductResponse = {
+  data: Product
+}
+
+export type CreateProductInput = {
+  sku: string
+  name: string
+  price: number
+  stock?: number
+  is_active?: boolean
+}
+
+export type UpdateProductInput = {
+  sku?: string
+  name?: string
+  price?: number
+  is_active?: boolean
+}

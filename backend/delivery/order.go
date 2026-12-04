@@ -10,6 +10,7 @@ import (
 )
 
 type IOrderHandler interface {
+	List(c *gin.Context)
 	Create(c *gin.Context)
 	Get(c *gin.Context)
 	Cancel(c *gin.Context)
@@ -21,6 +22,27 @@ type orderHandler struct {
 
 func NewOrderHandler(svc service.IOrderService) IOrderHandler {
 	return &orderHandler{svc: svc}
+}
+
+func (h *orderHandler) List(c *gin.Context) {
+	page, err := optionalIntQuery(c, "page")
+	if err != nil {
+		abortWithError(c, err)
+		return
+	}
+	limit, err := optionalIntQuery(c, "limit")
+	if err != nil {
+		abortWithError(c, err)
+		return
+	}
+
+	result, err := h.svc.List(c.Request.Context(), page, limit)
+	if err != nil {
+		abortWithError(c, err)
+		return
+	}
+
+	c.JSON(http.StatusOK, result)
 }
 
 func (h *orderHandler) Create(c *gin.Context) {

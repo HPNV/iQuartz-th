@@ -10,9 +10,11 @@ type ProductTableProps = {
   products: Product[]
   status: LoadStatus
   onAdjust: (product: Product) => void
+  onEdit: (product: Product) => void
+  onDelete: (product: Product) => void
 }
 
-export function ProductTable({ products, status, onAdjust }: ProductTableProps) {
+export function ProductTable({ products, status, onAdjust, onEdit, onDelete }: ProductTableProps) {
   const loading = status === 'loading'
 
   return (
@@ -59,9 +61,17 @@ export function ProductTable({ products, status, onAdjust }: ProductTableProps) 
                     </td>
                     <td className="muted">{formatRelativeTime(product.last_movement_at)}</td>
                     <td>
-                      <button type="button" className="ghost" onClick={() => onAdjust(product)}>
-                        Adjust stock
-                      </button>
+                      <div className="row-actions">
+                        <button type="button" className="ghost" onClick={() => onAdjust(product)}>
+                          Adjust stock
+                        </button>
+                        <button type="button" className="ghost" onClick={() => onEdit(product)}>
+                          Edit
+                        </button>
+                        <button type="button" className="ghost" onClick={() => onDelete(product)}>
+                          Delete
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 )

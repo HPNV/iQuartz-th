@@ -2,6 +2,7 @@ package config
 
 import (
 	"log"
+	"time"
 
 	"github.com/joho/godotenv"
 	"github.com/kelseyhightower/envconfig"
@@ -27,10 +28,12 @@ type DatabaseConfig struct {
 }
 
 type ServerConfig struct {
-	Port    string   `envconfig:"SERVER_PORT" default:"3000"`
-	Mode    string   `envconfig:"GIN_MODE" default:"debug"`
-	APIKey  string   `envconfig:"API_KEY" required:"true"`
-	Origins []string `envconfig:"CORS_ORIGIN"`
+	Port           string        `envconfig:"SERVER_PORT" default:"3000"`
+	Mode           string        `envconfig:"GIN_MODE" default:"debug"`
+	APIKey         string        `envconfig:"API_KEY" required:"true"`
+	Origins        []string      `envconfig:"CORS_ORIGIN"`
+	TrustedProxies []string      `envconfig:"TRUSTED_PROXIES"`
+	RequestTimeout time.Duration `envconfig:"REQUEST_TIMEOUT" default:"15s"`
 }
 
 func Init() {

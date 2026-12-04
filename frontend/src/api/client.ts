@@ -1,12 +1,16 @@
 import type {
   ApiErrorEnvelope,
   CreateOrderInput,
+  CreateProductInput,
   Order,
+  OrderListResponse,
   OrderResponse,
   Product,
   ProductListResponse,
+  ProductResponse,
   StockAdjustmentResponse,
   StockDirection,
+  UpdateProductInput,
 } from './types'
 
 const BASE_PATH = '/api'
@@ -143,4 +147,46 @@ export async function cancelOrder(orderId: number, signal?: AbortSignal): Promis
     signal,
   })
   return response.data
+}
+
+export async function fetchOrders(params: {
+  page: number
+  limit: number
+  signal?: AbortSignal
+}): Promise<OrderListResponse> {
+  const query = new URLSearchParams({
+    page: String(params.page),
+    limit: String(params.limit),
+  })
+
+  return request<OrderListResponse>(`/orders?${query.toString()}`, { signal: params.signal })
+}
+
+export async function createProduct(
+  input: CreateProductInput,
+  signal?: AbortSignal,
+): Promise<Product> {
+  const response = await request<ProductResponse>('/products', {
+    method: 'POST',
+    body: JSON.stringify(input),
+    signal,
+  })
+  return response.data
+}
+
+export async function updateProduct(
+  productId: number,
+  input: UpdateProductInput,
+  signal?: AbortSignal,
+): Promise<Product> {
+  const response = await request<ProductResponse>(`/products/${productId}`, {
+    method: 'PUT',
+    body: JSON.stringify(input),
+    signal,
+  })
+  return response.data
+}
+
+export async function deleteProduct(productId: number, signal?: AbortSignal): Promise<void> {
+  await request<void>(`/products/${productId}`, { method: 'DELETE', signal })
 }
