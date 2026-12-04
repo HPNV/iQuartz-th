@@ -57,9 +57,9 @@ export function ProductsPage() {
   }
 
   return (
-    <main className="app">
+    <section className="page">
       <header className="page-header">
-        <h1>Products</h1>
+        <h2>Products</h2>
         <p className="subtitle">Warehouse inventory, stock levels and adjustments.</p>
       </header>
 
@@ -143,6 +143,6 @@ export function ProductsPage() {
           onAdjusted={handleAdjusted}
         />
       ) : null}
-    </main>
+    </section>
   )
 }

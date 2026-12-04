@@ -14,6 +14,23 @@ const dateFormatter = new Intl.DateTimeFormat('en-GB', {
   year: 'numeric',
 })
 
+const dateTimeFormatter = new Intl.DateTimeFormat('en-GB', {
+  day: '2-digit',
+  month: 'short',
+  year: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+})
+
+export function formatDateTime(iso: string): string {
+  const timestamp = Date.parse(iso)
+  if (Number.isNaN(timestamp)) {
+    return 'Unknown'
+  }
+
+  return dateTimeFormatter.format(timestamp)
+}
+
 export function formatCurrency(value: number): string {
   return currencyFormatter.format(value).replace(/\u00A0/g, ' ')
 }

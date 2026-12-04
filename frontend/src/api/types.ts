@@ -46,3 +46,32 @@ export type ApiErrorBody = {
 export type ApiErrorEnvelope = {
   error: ApiErrorBody
 }
+
+export type OrderStatus = 'CREATED' | 'CANCELLED'
+
+export type OrderItem = {
+  id: number
+  order_id: number
+  sku: string
+  qty: number
+  unit_price: number
+}
+
+export type Order = {
+  id: number
+  customer: string
+  status: OrderStatus
+  total: number
+  created_at: string
+  cancelled_at: string | null
+  items: OrderItem[]
+}
+
+export type OrderResponse = {
+  data: Order
+}
+
+export type CreateOrderInput = {
+  customer: string
+  items: Array<{ sku: string; qty: number }>
+}

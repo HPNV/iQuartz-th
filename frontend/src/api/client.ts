@@ -1,5 +1,8 @@
 import type {
   ApiErrorEnvelope,
+  CreateOrderInput,
+  Order,
+  OrderResponse,
   Product,
   ProductListResponse,
   StockAdjustmentResponse,
@@ -118,4 +121,26 @@ export async function adjustProductStock(
     body: JSON.stringify(input),
     signal,
   })
+}
+
+export async function fetchOrder(orderId: number, signal?: AbortSignal): Promise<Order> {
+  const response = await request<OrderResponse>(`/orders/${orderId}`, { signal })
+  return response.data
+}
+
+export async function createOrder(input: CreateOrderInput, signal?: AbortSignal): Promise<Order> {
+  const response = await request<OrderResponse>('/orders', {
+    method: 'POST',
+    body: JSON.stringify(input),
+    signal,
+  })
+  return response.data
+}
+
+export async function cancelOrder(orderId: number, signal?: AbortSignal): Promise<Order> {
+  const response = await request<OrderResponse>(`/orders/${orderId}/cancel`, {
+    method: 'POST',
+    signal,
+  })
+  return response.data
 }
