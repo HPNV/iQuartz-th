@@ -10,7 +10,6 @@ services:
       - '5433:5432'
     volumes:
       - stockflow-pgdata:/var/lib/postgresql/data
-      - ./backend/migration:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ['CMD-SHELL', 'pg_isready -U stockflow -d stockflow']
       interval: 5s
@@ -47,7 +46,8 @@ services:
     ports:
       - '5173:80'
     depends_on:
-      - backend
+      backend:
+        condition: service_healthy
 
 volumes:
   stockflow-pgdata:
